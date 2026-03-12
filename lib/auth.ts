@@ -11,5 +11,4 @@ export const auth = betterAuth({
     enabled: true,
   },
 })
-
 export default auth
