@@ -23,7 +23,7 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
         id: task.id,
         title: task.title,
         description: task.description ?? "",
-        dueDate: task.dueDate ? task.dueDate.toISOString().split("T")[0] : "",
+        dueDate: task.dueDate ? new Date(task.dueDate).toLocaleDateString("en-GB") : "",
       },
     })
   } catch (error) {

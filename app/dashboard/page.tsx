@@ -110,7 +110,7 @@ export default function DashboardPage() {
   return (
     <div className="min-h-screen bg-gray-100 flex items-center justify-center p-8">
       <div className="w-full max-w-2xl">
-        <DashboardHeader />
+        <DashboardHeader userName={session?.user?.name ?? "User"} />
         <TaskTable
           tasks={tasks}
           onAdd={() => setAddOpen(true)}
