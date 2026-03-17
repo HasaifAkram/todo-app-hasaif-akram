@@ -116,6 +116,7 @@ export default function DashboardPage() {
           onAdd={() => setAddOpen(true)}
           onEdit={(task) => { setSelectedTask(task); setEditOpen(true) }}
           onDelete={(task) => { setSelectedTask(task); setDeleteOpen(true) }}
+           onLogout={handleLogout}
         />
         <AddTaskDialog open={addOpen} onClose={() => setAddOpen(false)} onAdd={handleAddTask} />
         <EditTaskDialog open={editOpen} onClose={() => setEditOpen(false)} onEdit={handleEditTask} task={selectedTask} />

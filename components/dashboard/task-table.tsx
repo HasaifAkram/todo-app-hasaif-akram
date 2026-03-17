@@ -14,9 +14,10 @@ interface TaskTableProps {
   onEdit: (task: Task) => void
   onDelete: (task: Task) => void
   onAdd: () => void
+  onLogout: () => void
 }
 
-export default function TaskTable({ tasks, onEdit, onDelete, onAdd }: TaskTableProps) {
+export default function TaskTable({ tasks, onEdit, onDelete, onAdd, onLogout }: TaskTableProps) {
   return (
     <div className="bg-white rounded-2xl shadow-md border border-gray-100 overflow-hidden p-4">
       <div className="flex justify-end gap-2 mb-4">
@@ -27,6 +28,7 @@ export default function TaskTable({ tasks, onEdit, onDelete, onAdd }: TaskTableP
           Add Task
         </Button>
         <Button
+          onClick={onLogout}
           className="bg-red-400 hover:bg-red-500 text-white rounded-full px-5 text-sm"
         >
           Logout
