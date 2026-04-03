@@ -19,12 +19,26 @@ export default function DashboardPage() {
   const [editOpen, setEditOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [selectedTask, setSelectedTask] = useState<Task | null>(null)
+  const [limitError, setLimitError] = useState<string | null>(null)
+  const [successMessage, setSuccessMessage] = useState<string | null>(null)
 
   useEffect(() => {
     if (!isPending && !session) {
       router.push("/login")
     }
   }, [session, isPending, router])
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    if (params.get("success") === "true") {
+      setSuccessMessage("🎉 Subscription activated! Enjoy your new plan.")
+      window.history.replaceState({}, "", "/dashboard")
+    }
+    if (params.get("canceled") === "true") {
+      setLimitError("Checkout was canceled. You have not been charged.")
+      window.history.replaceState({}, "", "/dashboard")
+    }
+  }, [])
 
   useEffect(() => {
     if (session) {
@@ -52,9 +66,15 @@ export default function DashboardPage() {
         body: JSON.stringify(task),
       })
       const data = await res.json()
+      if (res.status === 403 && data.limitReached) {
+        setAddOpen(false)
+        setTimeout(() => setLimitError(data.message), 100)
+        return
+      }
       if (res.ok) {
         setTasks([data.task, ...tasks])
         setAddOpen(false)
+        setLimitError(null)
       }
     } catch (err) {
       console.error("Failed to add task:", err)
@@ -111,12 +131,44 @@ export default function DashboardPage() {
     <div className="min-h-screen bg-gray-100 flex items-center justify-center p-8">
       <div className="w-full max-w-2xl">
         <DashboardHeader userName={session?.user?.name ?? "User"} />
+
+        {/* Success Banner */}
+        {successMessage && (
+          <div className="mb-4 p-4 bg-green-50 border border-green-200 rounded-xl text-green-700 text-sm flex justify-between items-center">
+            <span>{successMessage}</span>
+            <button onClick={() => setSuccessMessage(null)} className="text-green-400 hover:text-green-600 ml-4">✕</button>
+          </div>
+        )}
+
+        {/* Limit Error Banner */}
+        {limitError && (
+          <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm flex justify-between items-center">
+            <span>{limitError}</span>
+            <div className="flex items-center gap-2 ml-4">
+              <a href="/pricing" className="bg-blue-500 hover:bg-blue-600 text-white text-xs px-3 py-1 rounded-full">
+                Upgrade
+              </a>
+              <button onClick={() => setLimitError(null)} className="text-red-400 hover:text-red-600">✕</button>
+            </div>
+          </div>
+        )}
+
+        {/* Upgrade Banner */}
+        <div className="mb-4 p-3 bg-blue-50 border border-blue-100 rounded-xl flex items-center justify-between">
+          <p className="text-sm text-blue-700">
+            🚀 Free plan: limited to <strong>5 tasks</strong>. Upgrade for unlimited access.
+          </p>
+          <a href="/pricing" className="text-xs bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded-full ml-4 whitespace-nowrap">
+            View Plans
+          </a>
+        </div>
+
         <TaskTable
           tasks={tasks}
-          onAdd={() => setAddOpen(true)}
+          onAdd={() => { setLimitError(null); setAddOpen(true) }}
           onEdit={(task) => { setSelectedTask(task); setEditOpen(true) }}
           onDelete={(task) => { setSelectedTask(task); setDeleteOpen(true) }}
-           onLogout={handleLogout}
+          onLogout={handleLogout}
         />
         <AddTaskDialog open={addOpen} onClose={() => setAddOpen(false)} onAdd={handleAddTask} />
         <EditTaskDialog open={editOpen} onClose={() => setEditOpen(false)} onEdit={handleEditTask} task={selectedTask} />

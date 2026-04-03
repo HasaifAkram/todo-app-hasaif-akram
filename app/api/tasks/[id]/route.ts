@@ -1,72 +1,37 @@
 import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
-import { getTasksByUser, createTask } from "@/lib/tasks"
-import { checkTaskLimit } from "@/lib/stripe-server"
+import { updateTask, deleteTask } from "@/lib/tasks"
 import { headers } from "next/headers"
 
-export async function GET() {
+export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const session = await auth.api.getSession({
-      headers: await headers(),
+    const session = await auth.api.getSession({ headers: await headers() })
+    if (!session) return NextResponse.json({ message: "Unauthorized" }, { status: 401 })
+    const { id } = await params
+    const body = await req.json()
+    const { title, description, dueDate } = body
+    const task = await updateTask(id, session.user.id, { title, description, dueDate })
+    if (!task) return NextResponse.json({ message: "Task not found" }, { status: 404 })
+    return NextResponse.json({
+      message: "Task updated successfully",
+      task: { id: task.id, title: task.title, description: task.description ?? "", dueDate: task.dueDate ? new Date(task.dueDate).toLocaleDateString("en-GB") : "" },
     })
-    if (!session) {
-      return NextResponse.json({ message: "Unauthorized" }, { status: 401 })
-    }
-    const tasks = await getTasksByUser(session.user.id)
-    const formattedTasks = tasks.map((task) => ({
-      id: task.id,
-      title: task.title,
-      description: task.description ?? "",
-      dueDate: task.dueDate ? new Date(task.dueDate).toLocaleDateString("en-GB") : "",
-    }))
-    return NextResponse.json({ tasks: formattedTasks })
   } catch (error) {
-    console.error("GET /api/tasks error:", error)
+    console.error("PUT /api/tasks/[id] error:", error)
     return NextResponse.json({ message: "Internal server error" }, { status: 500 })
   }
 }
 
-export async function POST(req: NextRequest) {
+export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const session = await auth.api.getSession({
-      headers: await headers(),
-    })
-    if (!session) {
-      return NextResponse.json({ message: "Unauthorized" }, { status: 401 })
-    }
-
-    // Check subscription task limit
-    const { allowed, limit, current } = await checkTaskLimit(session.user.id)
-    if (!allowed) {
-      return NextResponse.json(
-        {
-          message: `Task limit reached. Your plan allows ${limit} tasks. You have ${current}. Please upgrade to Pro for unlimited tasks.`,
-          limitReached: true,
-        },
-        { status: 403 }
-      )
-    }
-
-    const body = await req.json()
-    const { title, description, dueDate } = body
-    if (!title || title.trim() === "") {
-      return NextResponse.json({ message: "Task title is required" }, { status: 400 })
-    }
-    const task = await createTask(session.user.id, { title, description, dueDate })
-    return NextResponse.json(
-      {
-        message: "Task created successfully",
-        task: {
-          id: task.id,
-          title: task.title,
-          description: task.description ?? "",
-          dueDate: task.dueDate ? new Date(task.dueDate).toLocaleDateString("en-GB") : "",
-        },
-      },
-      { status: 201 }
-    )
+    const session = await auth.api.getSession({ headers: await headers() })
+    if (!session) return NextResponse.json({ message: "Unauthorized" }, { status: 401 })
+    const { id } = await params
+    const task = await deleteTask(id, session.user.id)
+    if (!task) return NextResponse.json({ message: "Task not found" }, { status: 404 })
+    return NextResponse.json({ message: "Task deleted successfully" })
   } catch (error) {
-    console.error("POST /api/tasks error:", error)
+    console.error("DELETE /api/tasks/[id] error:", error)
     return NextResponse.json({ message: "Internal server error" }, { status: 500 })
   }
 }
