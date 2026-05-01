@@ -23,14 +23,18 @@ export default function AddTaskDialog({ open, onClose, onAdd }: AddTaskDialogPro
   const [title, setTitle] = useState("")
   const [description, setDescription] = useState("")
   const [dueDate, setDueDate] = useState("")
+  const [status, setStatus] = useState("pending")
+  const [priority, setPriority] = useState("medium")
 
-const handleSave = () => {
-  if (!title) return
-  onAdd({ title, description, dueDate })
-  setTitle("")
-  setDescription("")
-  setDueDate("")
-}
+  const handleSave = () => {
+    if (!title) return
+    onAdd({ title, description, dueDate, status, priority })
+    setTitle("")
+    setDescription("")
+    setDueDate("")
+    setStatus("pending")
+    setPriority("medium")
+  }
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
@@ -51,6 +55,21 @@ const handleSave = () => {
           <div className="space-y-2">
             <Label className="text-gray-700 font-medium">Due Date</Label>
             <Input value={dueDate} onChange={(e) => setDueDate(e.target.value)} type="date" className="border-gray-200 rounded-lg" />
+          </div>
+          <div className="space-y-2">
+            <Label className="text-gray-700 font-medium">Status</Label>
+            <select value={status} onChange={(e) => setStatus(e.target.value)} className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm">
+              <option value="pending">Pending</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+          <div className="space-y-2">
+            <Label className="text-gray-700 font-medium">Priority</Label>
+            <select value={priority} onChange={(e) => setPriority(e.target.value)} className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
           </div>
         </div>
         <DialogFooter className="gap-2 pt-2">

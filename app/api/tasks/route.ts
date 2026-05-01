@@ -34,11 +34,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 })
     }
     const body = await req.json()
-    const { title, description, dueDate } = body
+    const { title, description, dueDate, status, priority } = body
     if (!title || title.trim() === "") {
       return NextResponse.json({ message: "Task title is required" }, { status: 400 })
     }
-    const task = await createTask(session.user.id, { title, description, dueDate })
+    const task = await createTask(session.user.id, { title, description, dueDate, status, priority })
     return NextResponse.json({
       message: "Task created successfully",
       task: {

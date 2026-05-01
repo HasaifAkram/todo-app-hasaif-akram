@@ -24,19 +24,31 @@ export default function EditTaskDialog({ open, onClose, onEdit, task }: EditTask
   const [title, setTitle] = useState("")
   const [description, setDescription] = useState("")
   const [dueDate, setDueDate] = useState("")
+  const [status, setStatus] = useState("pending")
+  const [priority, setPriority] = useState("medium")
 
   useEffect(() => {
     if (task) {
       setTitle(task.title)
       setDescription(task.description)
-      setDueDate(task.dueDate)
+      setStatus(task.status)
+      setPriority(task.priority)
+      if (task.dueDate) {
+        const parts = task.dueDate.split("/")
+        if (parts.length === 3) {
+          setDueDate(`${parts[2]}-${parts[1]}-${parts[0]}`)
+        } else {
+          setDueDate(task.dueDate)
+        }
+      }
     }
   }, [task])
 
-const handleUpdate = () => {
-  if (!title || !task) return
-  onEdit({ ...task, title, description, dueDate })
-}
+  const handleUpdate = () => {
+    if (!title || !task) return
+    onEdit({ ...task, title, description, dueDate, status, priority })
+  }
+
   return (
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-md bg-white rounded-xl shadow-xl border border-gray-100">
@@ -56,6 +68,21 @@ const handleUpdate = () => {
           <div className="space-y-2">
             <Label className="text-gray-700 font-medium">Due Date</Label>
             <Input value={dueDate} onChange={(e) => setDueDate(e.target.value)} type="date" className="border-gray-200 rounded-lg" />
+          </div>
+          <div className="space-y-2">
+            <Label className="text-gray-700 font-medium">Status</Label>
+            <select value={status} onChange={(e) => setStatus(e.target.value)} className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm">
+              <option value="pending">Pending</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+          <div className="space-y-2">
+            <Label className="text-gray-700 font-medium">Priority</Label>
+            <select value={priority} onChange={(e) => setPriority(e.target.value)} className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
           </div>
         </div>
         <DialogFooter className="gap-2 pt-2">
